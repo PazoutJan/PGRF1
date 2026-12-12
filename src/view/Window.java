@@ -15,6 +15,7 @@ public class Window extends JFrame {
         pack();
 
         panel.setFocusable(true);
+        panel.setFocusTraversalKeysEnabled(false);
         setVisible(true);
         panel.requestFocusInWindow();
     }
