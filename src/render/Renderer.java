@@ -22,8 +22,11 @@ public class Renderer {
         this.proj = proj;
     }
 
-
     public void render(Solid solid) {
+        render(solid, solid.getColor());
+    }
+
+    public void render(Solid solid, int color) {
 
         Mat4 mvp = solid.getModel().mul(view).mul(proj);
 
@@ -82,7 +85,7 @@ public class Renderer {
                     (int) Math.round(vA.getY()),
                     (int) Math.round(vB.getX()),
                     (int) Math.round(vB.getY()),
-                    solid.getColor()
+                    color
             );
 
         }
