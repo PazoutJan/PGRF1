@@ -6,7 +6,6 @@ public class Arrow extends Solid{
 
     public Arrow(){
         //TODO:Naplnit VB
-        //FIXME: nyní zadáváme v souřadnicích rasteru, ale až bude celá pipeline, zadáváme v souřadnicích
 
         //v0
         vb.add(new Point3D(0,0,0));
