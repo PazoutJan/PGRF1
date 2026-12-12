@@ -3,6 +3,7 @@ package solid;
 import transforms.Mat4;
 import transforms.Mat4Identity;
 import transforms.Point3D;
+import transforms.Vec3D;
 import view.ColorPalette;
 
 import java.awt.*;
@@ -40,5 +41,30 @@ public abstract class Solid {
 
     public void setColor(int color) {
         this.color = colorPalette.getColor(color);
+    }
+
+    public Vec3D getLocalCenter() {
+        if(vb.isEmpty()) throw new IllegalStateException("vb is empty");
+
+        double minX = Double.POSITIVE_INFINITY;
+        double minY = Double.POSITIVE_INFINITY;
+        double minZ = Double.POSITIVE_INFINITY;
+        double maxX = Double.NEGATIVE_INFINITY;
+        double maxY = Double.NEGATIVE_INFINITY;
+        double maxZ = Double.NEGATIVE_INFINITY;
+
+        for(Point3D p : vb){
+            minX = Math.min(minX, p.getX());
+            minY = Math.min(minY, p.getY());
+            minZ = Math.min(minZ, p.getZ());
+            maxX = Math.max(maxX, p.getX());
+            maxY = Math.max(maxY, p.getY());
+            maxZ = Math.max(maxZ, p.getZ());
+        }
+        return new Vec3D(
+                (minX + maxX) /2,
+                (minY + maxY) /2,
+                (minZ + maxZ) /2
+        );
     }
 }
