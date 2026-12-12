@@ -5,12 +5,10 @@ import solid.Solid;
 import transforms.Mat4;
 import transforms.Point3D;
 import transforms.Vec3D;
-import clipping.HomogenousLineClipper;
 
 public class Renderer {
     private int width, height;
     private LineRasterizer lineRasterizer;
-    private HomogenousLineClipper clipper = new HomogenousLineClipper();
 
     private Mat4 view, proj;
 
@@ -53,10 +51,7 @@ public class Renderer {
             pB = pB.mul(mvp);
 
             //ořezání
-            Point3D[] clipped = clipper.clip(pA, pB);
-            if(clipped == null) continue;
-            pA = clipped[0];
-            pB = clipped[1];
+            if(outside(pA) || outside(pB)) continue;
 
             //dehomogenizace, pozor na nulu
             // pozor na dělení nulou
@@ -98,6 +93,13 @@ public class Renderer {
     public void setProj(Mat4 proj) {
         this.proj = proj;
     }
+
+    private boolean outside(Point3D p) {
+        return p.getX() < -p.getW() || p.getX() > p.getW()
+                || p.getY() < -p.getW() || p.getY() > p.getW()
+                || p.getZ() < 0        || p.getZ() > p.getW();
+    }
+
 
 
 }
