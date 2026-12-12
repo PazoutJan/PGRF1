@@ -27,6 +27,7 @@ public class Controller3D {
     private Solid pyramid;
     private Solid cylinder;
     private Solid sphere;
+    private Solid curve;
 
     //Selection
     private static final int HIGHLIGHT_COLOR = 0xFFFF00;
@@ -100,6 +101,13 @@ public class Controller3D {
         pyramid = new Pyramid();
         cylinder = new Cylinder(16,0.5,1);
         sphere = new Sphere(12,8,0.5);
+        curve = new BezierCurve(
+                new Point3D(-1,0.5,1.5), //začátek
+                new Point3D(-0.5,1.8,2), //ovlivňuje výstupní směr
+                new Point3D(1.5,-0.3,2), // ovlivňuje příjezdový směr
+                new Point3D(2.5,0.5,1.5), // konec
+                32 //Počet úseček
+        );
 
         pyramid.setModel(new Mat4Transl(-1.5, 0, 0));
         cylinder.setModel(new Mat4Transl(0.5, 0, 0));
@@ -134,7 +142,7 @@ public class Controller3D {
                     case KeyEvent.VK_E -> camera = camera.addAzimuth(ROTATION_SPEED);
 
                     //SELEKCE
-                    case KeyEvent.VK_TAB -> selectionState = (selectionState + 1) % 5;
+                    case KeyEvent.VK_TAB -> selectionState = (selectionState + 1) % 6;
 
                     //TRANSFORMACE
                     case KeyEvent.VK_ESCAPE -> transformMode = TransformMode.NONE;
@@ -214,9 +222,10 @@ public class Controller3D {
         panel.getRaster().clear();
 
         //renderer.render(arrow);
-        renderObject(pyramid, selectionState == 1 || selectionState == 4);
-        renderObject(cylinder, selectionState == 2 || selectionState == 4);
-        renderObject(sphere, selectionState == 3 || selectionState == 4);
+        renderObject(pyramid, selectionState == 1 || selectionState == 5);
+        renderObject(cylinder, selectionState == 2 || selectionState == 5);
+        renderObject(sphere, selectionState == 3 || selectionState == 5);
+        renderObject(curve, selectionState == 4 || selectionState == 5);
 
         renderer.render(axisX);
         renderer.render(axisY);
@@ -235,7 +244,8 @@ public class Controller3D {
             case 1 -> List.of(pyramid);
             case 2 -> List.of(cylinder);
             case 3 -> List.of(sphere);
-            case 4 -> List.of(pyramid, cylinder, sphere);
+            case 4 -> List.of(curve);
+            case 5 -> List.of(pyramid, cylinder, sphere);
             default -> List.of();
         };
     }
