@@ -81,7 +81,8 @@ public class Renderer {
                     (int) Math.round(vA.getX()),
                     (int) Math.round(vA.getY()),
                     (int) Math.round(vB.getX()),
-                    (int) Math.round(vB.getY())
+                    (int) Math.round(vB.getY()),
+                    solid.getColor()
             );
 
         }
