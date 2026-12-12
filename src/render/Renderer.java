@@ -5,10 +5,12 @@ import solid.Solid;
 import transforms.Mat4;
 import transforms.Point3D;
 import transforms.Vec3D;
+import clipping.HomogenousLineClipper;
 
 public class Renderer {
     private int width, height;
     private LineRasterizer lineRasterizer;
+    private HomogenousLineClipper clipper = new HomogenousLineClipper();
 
     private Mat4 view, proj;
 
@@ -22,6 +24,8 @@ public class Renderer {
 
 
     public void render(Solid solid) {
+
+        Mat4 mvp = solid.getModel().mul(view).mul(proj);
 
         for(int i = 0; i < solid.getIb().size() - 1; i += 2) {
             int indexA = solid.getIb().get(i);
@@ -40,22 +44,29 @@ public class Renderer {
 //            pA = pA.mul(proj);
 //            pB = pB.mul(proj);
 
-            //TODO: nejdřív vypočítat MVP matici a pak násobit s ní
+            //nejdřív vypočítat MVP matici a pak násobit s ní
             // MVP
-            Mat4 mvp = solid.getModel().mul(view).mul(proj);
             pA = pA.mul(mvp);
             pB = pB.mul(mvp);
 
-            // TODO: ořezání
+            //ořezání
+            Point3D[] clipped = clipper.clip(pA, pB);
+            if(clipped == null) continue;
+            pA = clipped[0];
+            pB = clipped[1];
 
-            // TODO: dehomogenizace, pozor na nulu
+            //dehomogenizace, pozor na nulu
             // pozor na dělení nulou
             // Po dehomogenizaci je vhodné zavolat point.ingoreW() a dále pracovat s instancí třídy Vec3D
-            Vec3D vA = pA.mul( 1 / pA.getW()).ignoreW();
-            Vec3D vB = pB.mul( 1 / pB.getW()).ignoreW();
+            var a = pA.dehomog();
+            var b = pB.dehomog();
 
-            // TODO: transformace do okna obrazovky (metodou)
+            if(a.isEmpty() || b.isEmpty()) continue;
 
+            Vec3D vA = a.get();
+            Vec3D vB = b.get();
+
+            //transformace do okna obrazovky TODO:(metodou)
             vA = vA.mul(new Vec3D(1,-1,1))
                     .add(new Vec3D(1,1,0))
                     .mul(new Vec3D((width -1) / 2.d, (height - 1) / 2.d, 1));
@@ -64,7 +75,7 @@ public class Renderer {
                     .add(new Vec3D(1,1,0))
                     .mul(new Vec3D((width -1) / 2.d, (height - 1) / 2.d, 1));
 
-            // TODO: rasterizace
+            //rasterizace
 
             lineRasterizer.rasterize(
                     (int) Math.round(vA.getX()),
@@ -83,4 +94,6 @@ public class Renderer {
     public void setProj(Mat4 proj) {
         this.proj = proj;
     }
+
+
 }
