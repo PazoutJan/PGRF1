@@ -11,6 +11,7 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.List;
 
 public class Controller3D {
     private final Panel panel;
@@ -23,6 +24,29 @@ public class Controller3D {
     private final Solid axisX;
     private final Solid axisY;
     private final Solid axisZ;
+    private Solid pyramid;
+    private Solid cylinder;
+    private Solid sphere;
+
+    //Selection
+    private static final int HIGHLIGHT_COLOR = 0xFFFF00;
+    private int selectionState = 0;
+
+    //Transformation
+    private enum TransformMode {
+        NONE, TRANSLATE, ROTATE, SCALE
+    }
+    private enum RotationAxis {
+        X, Y, Z
+    }
+
+    private TransformMode transformMode = TransformMode.NONE;
+    private RotationAxis rotationAxis = RotationAxis.Z;
+
+    private static final double TRANSLATE_STEP = 0.1;
+    private static final double ROTATE_STEP = Math.toRadians(5);
+    private static final double SCALE_STEP = 1.1;
+
     //Camera
     private Camera camera;
     private static final double MOVE_SPEED = 0.1;
@@ -49,6 +73,7 @@ public class Controller3D {
                 0.1,
                 100
         );
+        //FIXME: Podle mě nefunguje správně
         double viewHeight = 4.0;
         double aspect = panel.getRaster().getWidth() / (double) panel.getRaster().getHeight();
         double viewWidth = viewHeight * aspect;
@@ -71,6 +96,14 @@ public class Controller3D {
 
         // Solids
         arrow = new Arrow();
+
+        pyramid = new Pyramid();
+        cylinder = new Cylinder(16,0.5,1);
+        sphere = new Sphere(12,8,0.5);
+
+        pyramid.setModel(new Mat4Transl(-1.5, 0, 0));
+        cylinder.setModel(new Mat4Transl(0.5, 0, 0));
+        sphere.setModel(new Mat4Transl(2.0, 0, 0));
 
         axisX = new Axis(new Vec3D(1,0,0),2);
         axisY = new Axis(new Vec3D(0,1,0),3);
@@ -100,6 +133,42 @@ public class Controller3D {
                     case KeyEvent.VK_Q -> camera = camera.addAzimuth(-ROTATION_SPEED);
                     case KeyEvent.VK_E -> camera = camera.addAzimuth(ROTATION_SPEED);
 
+                    //SELEKCE
+                    case KeyEvent.VK_TAB -> selectionState = (selectionState + 1) % 5;
+
+                    //TRANSFORMACE
+                    case KeyEvent.VK_ESCAPE -> transformMode = TransformMode.NONE;
+                    case KeyEvent.VK_T -> transformMode = TransformMode.TRANSLATE;
+                    case KeyEvent.VK_R -> transformMode = TransformMode.ROTATE;
+                    case KeyEvent.VK_F -> transformMode = TransformMode.SCALE;
+
+                }
+                if(transformMode == TransformMode.TRANSLATE) {
+                    switch(e.getKeyCode()) {
+                        case KeyEvent.VK_LEFT -> translateSelected(-TRANSLATE_STEP,0,0);
+                        case KeyEvent.VK_RIGHT -> translateSelected(TRANSLATE_STEP,0,0);
+                        case KeyEvent.VK_UP -> translateSelected(0,TRANSLATE_STEP,0);
+                        case KeyEvent.VK_DOWN -> translateSelected(0,-TRANSLATE_STEP,0);
+                        case KeyEvent.VK_M -> translateSelected(0,0,TRANSLATE_STEP);
+                        case KeyEvent.VK_N -> translateSelected(0,0,-TRANSLATE_STEP);
+                        default -> { }
+                    }
+                }
+                if(transformMode == TransformMode.ROTATE) {
+                    switch(e.getKeyCode()) {
+                        case KeyEvent.VK_X -> rotationAxis = RotationAxis.X;
+                        case KeyEvent.VK_Y -> rotationAxis = RotationAxis.Y;
+                        case KeyEvent.VK_Z -> rotationAxis = RotationAxis.Z;
+                        case KeyEvent.VK_LEFT -> rotateSelected(-ROTATE_STEP);
+                        case KeyEvent.VK_RIGHT -> rotateSelected(ROTATE_STEP);
+                        default -> { }
+                    }
+                }
+                if(transformMode == TransformMode.SCALE) {
+                    switch(e.getKeyCode()) {
+                        case KeyEvent.VK_DOWN -> scaleSelected(1 / SCALE_STEP);
+                        case KeyEvent.VK_UP -> scaleSelected(SCALE_STEP);
+                    }
                 }
 
 
@@ -144,12 +213,65 @@ public class Controller3D {
     private void drawScene() {
         panel.getRaster().clear();
 
-        renderer.render(arrow);
+        //renderer.render(arrow);
+        renderObject(pyramid, selectionState == 1 || selectionState == 4);
+        renderObject(cylinder, selectionState == 2 || selectionState == 4);
+        renderObject(sphere, selectionState == 3 || selectionState == 4);
 
         renderer.render(axisX);
         renderer.render(axisY);
         renderer.render(axisZ);
 
         panel.repaint();
+    }
+
+    private void renderObject(Solid solid, boolean selected) {
+        int color = selected ? HIGHLIGHT_COLOR : solid.getColor();
+        renderer.render(solid, color);
+    }
+
+    private List<Solid> getSelectedSolids(){
+        return switch (selectionState){
+            case 1 -> List.of(pyramid);
+            case 2 -> List.of(cylinder);
+            case 3 -> List.of(sphere);
+            case 4 -> List.of(pyramid, cylinder, sphere);
+            default -> List.of();
+        };
+    }
+
+    private void translateSelected(double dx, double dy, double dz){
+        Mat4 translation = new Mat4Transl(dx,dy,dz);
+
+        for(Solid solid : getSelectedSolids()){
+            solid.setModel(solid.getModel().mul(translation));
+        }
+    }
+
+    private void rotateSelected(double alpha){
+        Mat4 rotation = switch (rotationAxis){
+            case X -> rotation = new Mat4RotX(alpha);
+            case Y -> rotation = new Mat4RotY(alpha);
+            default -> rotation = new Mat4RotZ(alpha);
+        };
+
+        for(Solid solid : getSelectedSolids()){
+            Vec3D center = solid.getLocalCenter();
+
+            Mat4 aroundCenter =
+                    new Mat4Transl(-center.getX(), -center.getY(), -center.getZ())
+                    .mul(rotation)
+                    .mul(new Mat4Transl(center.getX(), center.getY(), center.getZ()));
+
+            solid.setModel(aroundCenter.mul(solid.getModel()));
+        }
+    }
+
+    private void scaleSelected(double scale){
+        Mat4 scaling = new Mat4Scale(scale);
+
+        for(Solid solid : getSelectedSolids()){
+            solid.setModel(solid.getModel().mul(scaling));
+        }
     }
 }
