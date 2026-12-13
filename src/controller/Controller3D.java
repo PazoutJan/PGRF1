@@ -127,9 +127,12 @@ public class Controller3D {
             @Override
             public void keyPressed(KeyEvent e) {
                 switch (e.getKeyCode()) {
+                    //HELP UI
+                    case KeyEvent.VK_H -> panel.ToggleHelp();
+
                     //PROJEKCE
-                    case KeyEvent.VK_P -> renderer.setProj(projPR);
-                    case KeyEvent.VK_O -> renderer.setProj(projOR);
+                    case KeyEvent.VK_P -> {renderer.setProj(projPR); panel.setProjectionText("perspektivní");}
+                    case KeyEvent.VK_O -> {renderer.setProj(projOR); panel.setProjectionText("pravoúhlá"); }
 
                     //KAMERA
                     case KeyEvent.VK_W -> camera = camera.forward(MOVE_SPEED);
@@ -181,6 +184,7 @@ public class Controller3D {
 
 
                 renderer.setView(camera.getViewMatrix());
+                updateUiStatus();
                 drawScene();
             }
 
@@ -245,7 +249,7 @@ public class Controller3D {
             case 2 -> List.of(cylinder);
             case 3 -> List.of(sphere);
             case 4 -> List.of(curve);
-            case 5 -> List.of(pyramid, cylinder, sphere);
+            case 5 -> List.of(pyramid, cylinder, sphere, curve);
             default -> List.of();
         };
     }
@@ -283,5 +287,24 @@ public class Controller3D {
         for(Solid solid : getSelectedSolids()){
             solid.setModel(solid.getModel().mul(scaling));
         }
+    }
+
+    private void updateUiStatus(){
+        String selection = switch(selectionState){
+            case 1 -> "jehlan";
+            case 2 -> "válec";
+            case 3 -> "koule";
+            case 4 -> "křivka";
+            case 5 -> "všechny objekty";
+            default -> "žádný";
+
+        };
+        String mode = switch (transformMode) {
+            case TRANSLATE -> "posun";
+            case ROTATE -> "rotace";
+            case SCALE -> "měřítko";
+            case NONE -> "žádný";
+        };
+        panel.setStatus(selection,mode,rotationAxis.name());
     }
 }
