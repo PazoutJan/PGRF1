@@ -35,17 +35,6 @@ public class Renderer {
             Point3D pA = solid.getVb().get(indexA);
             Point3D pB = solid.getVb().get(indexB);
 
-//            // Model space -> world space
-//            pA = pA.mul(solid.getModel());
-//            pB = pB.mul(solid.getModel());
-//            // World space -> view space
-//            pA = pA.mul(view);
-//            pB = pB.mul(view);
-//            // View space -> clip space
-//            pA = pA.mul(proj);
-//            pB = pB.mul(proj);
-
-            //nejdřív vypočítat MVP matici a pak násobit s ní
             // MVP
             pA = pA.mul(mvp);
             pB = pB.mul(mvp);
@@ -53,9 +42,8 @@ public class Renderer {
             //ořezání
             if(outside(pA) || outside(pB)) continue;
 
-            //dehomogenizace, pozor na nulu
-            // pozor na dělení nulou
-            // Po dehomogenizaci je vhodné zavolat point.ingoreW() a dále pracovat s instancí třídy Vec3D
+            //dehomogenizace
+
             var a = pA.dehomog();
             var b = pB.dehomog();
 
@@ -64,7 +52,7 @@ public class Renderer {
             Vec3D vA = a.get();
             Vec3D vB = b.get();
 
-            //transformace do okna obrazovky TODO:(metodou)
+            //transformace do okna obrazovky
             vA = vA.mul(new Vec3D(1,-1,1))
                     .add(new Vec3D(1,1,0))
                     .mul(new Vec3D((width -1) / 2.d, (height - 1) / 2.d, 1));

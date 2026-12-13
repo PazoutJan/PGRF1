@@ -5,7 +5,6 @@ import transforms.Point3D;
 public class Arrow extends Solid{
 
     public Arrow(){
-        //TODO:Naplnit VB
 
         //v0
         vb.add(new Point3D(0,0,0));
@@ -18,8 +17,7 @@ public class Arrow extends Solid{
         //v4
         vb.add(new Point3D(0.8,0.25,0));
 
-        //TODO: Naplnit IB
-
+        //ib
         ib.add(0);
         ib.add(1);
 

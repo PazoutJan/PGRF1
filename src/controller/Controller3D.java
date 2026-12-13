@@ -54,11 +54,12 @@ public class Controller3D {
     private static final double ROTATION_SPEED = 0.05;
     private static final double MOUSE_SENSITIVITY = 0.005;
     //Projection
-    private Mat4 projPR;
-    private Mat4 projOR;
+    private final Mat4 projPR;
+    private final Mat4 projOR;
 
     public Controller3D(Panel panel) {
         this.panel = panel;
+        updateUiStatus();
 
         // vytvořím kameru
         camera = new Camera()
@@ -74,7 +75,7 @@ public class Controller3D {
                 0.1,
                 100
         );
-        //FIXME: Podle mě nefunguje správně
+
         double viewHeight = 4.0;
         double aspect = panel.getRaster().getWidth() / (double) panel.getRaster().getHeight();
         double viewWidth = viewHeight * aspect;
@@ -225,7 +226,6 @@ public class Controller3D {
     private void drawScene() {
         panel.getRaster().clear();
 
-        //renderer.render(arrow);
         renderObject(pyramid, selectionState == 1 || selectionState == 5);
         renderObject(cylinder, selectionState == 2 || selectionState == 5);
         renderObject(sphere, selectionState == 3 || selectionState == 5);
@@ -285,7 +285,14 @@ public class Controller3D {
         Mat4 scaling = new Mat4Scale(scale);
 
         for(Solid solid : getSelectedSolids()){
-            solid.setModel(solid.getModel().mul(scaling));
+            Vec3D center = solid.getLocalCenter();
+
+            Mat4 aroundCenter =
+                    new Mat4Transl(-center.getX(), -center.getY(), -center.getZ())
+                    .mul(scaling)
+                    .mul(new Mat4Transl(center.getX(), center.getY(), center.getZ()));
+
+            solid.setModel(aroundCenter.mul(solid.getModel()));
         }
     }
 
