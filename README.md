@@ -1,189 +1,143 @@
-# PGRF1 - rastrové algoritmy
+# PGRF1 - Transformace a zobrazení 3D těles
 
-Java/Swing aplikace pro kreslení úseček a polygonů, rastrové vyplňování oblastí
-a ořezávání geometrických útvarů. Projekt je řešen jako úloha do předmětu
-PGRF1.
+Java/Swing aplikace pro zobrazení a transformaci drátového modelu 3D scény.
+Aktuálně spouštěná úloha obsahuje jehlan, válec, kouli a Bézierovu křivku.
+Původní implementace 2D kreslení, rasterizace, vyplňování a ořezávání zůstává
+v projektu zachována, ale při spuštění aplikace se nyní inicializuje 3D úloha.
 
 ## Rychlý návod k ovládání
 
-Před použitím klávesových zkratek klikněte do kreslicí plochy, aby měla fokus.
-Aktuálně zvolený režim určuje význam levého tlačítka myši.
+Klikněte do kreslicí plochy, aby měla fokus. Nápovědu s aktuálním stavem
+zobrazíte nebo skryjete klávesou `H`.
 
-| Klávesa | Režim nebo akce | Ovládání |
+| Klávesa / akce | Režim nebo akce | Ovládání |
 | --- | --- | --- |
-| `L` | Úsečky | Levé tlačítko + tažení |
-| `P` | Polygon | Levé tlačítko pro každý vrchol |
-| `S` | Scan-line výplň | Stejně jako režim polygonu |
-| `F` | Seed fill podle pozadí | Kliknutí do oblasti |
-| `B` | Seed fill podle hranice | Kliknutí do oblasti |
-| `R` | Cohen-Sutherland | Levé tlačítko + tažení |
-| `O` | Polygon clipping | Levé tlačítko = ořezávaný polygon, pravé tlačítko = ořezávací polygon |
-| `E` | Editace | Kliknutí a tažení vrcholu nebo koncového bodu |
-| `D` | Mazání | Kliknutí poblíž vrcholu nebo koncového bodu |
-| `C` | Vymazání scény | Odstraní všechny objekty a rozpracované stavy |
-| `0`-`7` | Výběr barvy | Platí také pro numerickou klávesnici |
+| `W` / `S` | Pohyb kamery vpřed / vzad | |
+| `A` / `D` | Pohyb kamery vlevo / vpravo | |
+| `Shift` / `Ctrl` | Pohyb kamery nahoru / dolů | |
+| `Q` / `E` | Otočení kamery doleva / doprava | |
+| Pravé tlačítko myši | Rozhlížení kamerou | Tažení myší |
+| `P` / `O` | Perspektivní / pravoúhlá projekce | |
+| `Tab` | Výběr tělesa | Jehlan → válec → koule → křivka → všechna → žádné |
+| `T` | Posun vybraného tělesa | Šipky v osách X/Y, `M`/`N` v ose Z |
+| `R` | Rotace vybraného tělesa | `X`/`Y`/`Z` zvolí osu, šipky rotují |
+| `F` | Změna měřítka vybraného tělesa | Šipky nahoru/dolů |
+| `Esc` | Ukončení režimu transformace | |
+| `H` | Zobrazení/skrytí nápovědy a stavu | |
 
-Při kreslení úsečky v režimu `L` držte během tažení klávesu `Shift`. Koncový
-bod se potom přichytí na nejbližší vodorovný, svislý nebo úhlopříčný směr.
+Aktivní těleso se vykresluje žlutě. Po spuštění není vybráno žádné těleso;
+stiskněte `Tab` pro výběr prvního.
 
 ## Režimy podrobně
 
-### Úsečky (`L`)
+### Kamera
 
-1. Stiskněte levé tlačítko v počátečním bodě.
-2. Táhněte myší na požadovaný koncový bod.
-3. Uvolněte tlačítko.
+K pohybu kamery slouží klávesy `W`, `A`, `S`, `D`, `Shift` a `Ctrl`.
+Klávesy `Q` a `E` mění azimut kamery. Pro rozhlížení podržte pravé tlačítko
+myši a táhněte kurzorem.
 
-Úsečka se uloží do scény. Během tažení se zobrazuje její dočasný náhled.
-Libovolné koncové body jsou podporovány i mimo hranice kreslicí plochy;
-pixely mimo raster se pouze nevykreslí.
+### Projekce (`P`, `O`)
 
-### Polygon (`P`)
+- `P` nastaví perspektivní projekci.
+- `O` nastaví pravoúhlou (ortografickou) projekci.
 
-1. Stiskněte levé tlačítko v místě prvního vrcholu.
-2. Každým dalším stisknutím a uvolněním levého tlačítka přidejte další vrchol.
-3. Polygon se vykresluje jako uzavřený spojením posledního vrcholu s prvním.
+Aktuální projekce se zobrazuje v pravé části nápovědy po stisku `H`.
 
-Při tažení se zobrazuje náhled nového vrcholu. Polygon není nutné potvrzovat
-klávesou Enter.
+### Výběr tělesa (`Tab`)
 
-### Scan-line výplň (`S`)
+Klávesa `Tab` cyklicky vybírá jehlan, válec, kouli, Bézierovu křivku,
+všechna tělesa a stav bez výběru. Vybraná tělesa se zvýrazní žlutou barvou.
+Výběr se provádí klávesnicí, nikoliv kliknutím na těleso.
 
-Po stisknutí `S` zadávejte polygon stejně jako v režimu `P`. Geometricky
-zadaný polygon se průběžně vyplňuje scan-line algoritmem. Pro správný výsledek
-zadejte alespoň tři vrcholy.
+### Posun (`T`)
 
-### Seed fill podle barvy pozadí (`F`)
+Stiskněte `T` a vybrané těleso posouvejte šipkami v osách X a Y. Klávesa `M`
+posouvá v kladném směru osy Z, `N` v záporném směru. Posun se aplikuje na
+vybraná tělesa; režim ukončíte klávesou `Esc`.
 
-1. Stiskněte `F`.
-2. Klikněte do oblasti, kterou chcete vyplnit.
+### Rotace (`R`)
 
-Používá se iterativní čtyř-sousední algoritmus. Vyplní se souvislá oblast
-pixelů stejné barvy jako pixel pod kurzorem. Hranice proto musí být v rastru
-vykreslena souvisle a jinou barvou než vyplňovaná oblast.
+Stiskněte `R`, zvolte osu klávesou `X`, `Y` nebo `Z` a rotujte šipkami vlevo
+a vpravo. Rotace probíhá kolem středu každého vybraného tělesa. Režim ukončíte
+klávesou `Esc`.
 
-### Seed fill podle barvy hranice (`B`)
+### Změna měřítka (`F`)
 
-1. Nakreslete uzavřenou hranici.
-2. Stiskněte `B`.
-3. Klikněte dovnitř oblasti.
+Stiskněte `F`. Šipka nahoru těleso zvětší, šipka dolů zmenší. Změna měřítka
+probíhá kolem středu každého vybraného tělesa. Režim ukončíte klávesou `Esc`.
 
-Algoritmus vyplňuje pixely až po explicitně zadanou barvu hranice. Barva
-hranice se určuje podle barvy existujícího polygonu nebo úseček ve scéně.
-Výplň a hranice mohou mít různé barvy.
+## Scéna
 
-### Cohen-Sutherland (`R`)
+Scéna obsahuje tato drátová tělesa:
 
-Po stisknutí `R` zadávejte úsečky levým tlačítkem a tažením. Program každou
-úsečku ořízne pevným obdélníkovým oknem:
+- **Jehlan** (`Pyramid`)
+- **Válec** (`Cylinder`)
+- **Koule** (`Sphere`)
+- **Bézierova kubika** (`BezierCurve`) definovaná čtyřmi pevnými řídicími body
 
-```text
-xmin = 150, xmax = 650
-ymin = 100, ymax = 450
-```
+Počáteční umístění těles je nastaveno modelovacími transformačními maticemi.
+Křivka je aproximována 32 úsečkami.
 
-Modré okno je ořezávací oblast a červeně se vykreslí pouze část úsečky, která
-leží uvnitř okna. Úsečky, které jsou celé mimo okno, se nezobrazí. Algoritmus
-řeší triviální přijetí, triviální zamítnutí i výpočet průsečíků s hranicemi.
+## Osy souřadnic
 
-### Polygon clipping (`O`)
+Ve scéně jsou zobrazeny osy světového souřadnicového systému:
 
-Po stisknutí `O` se předchozí clippingové polygony vymažou. Vrcholy zadávejte
-takto:
+- osa X červeně,
+- osa Y zeleně,
+- osa Z modře.
 
-- **levé tlačítko**: polygon, který se má oříznout,
-- **pravé tlačítko**: konvexní ořezávací polygon.
+Osy se transformují pohledovou a projekční maticí, nikoli modelovací
+transformací jednotlivých těles.
 
-Výsledek se přepočítává po každém novém vrcholu. Ořezávací polygon musí mít
-alespoň pět vrcholů. Je určen pro konvexní polygony a může být zadán v kladné
-i záporné orientaci. Ořezávaný polygon může být libovolný uzavřený polygon.
+## Ořezání
 
-Vykreslení používá tyto barvy:
+Renderer používá přísné ořezání zobrazovacím objemem: hranu zahodí, pokud je
+alespoň jeden její koncový bod mimo zobrazovací objem. Hrany, které zobrazovací
+objem protínají, se tedy mohou celé zahodit.
 
-- původní ořezávaný polygon: zvolená barva,
-- ořezávací polygon: modrá,
-- výsledek ořezu: červená.
+## UI
 
-### Editace (`E`)
+Klávesa `H` zobrazí nebo skryje vysvětlivky ovládání a stavové informace:
+aktuální projekci, výběr tělesa, transformační režim a osu rotace. Nápověda
+se vykresluje jako překryv přes kreslicí plochu.
 
-Klikněte poblíž vrcholu polygonu nebo koncového bodu úsečky a táhněte myší.
-Při zapnutém režimu Cohen-Sutherland lze stejným způsobem upravovat i vstupní
-úsečky pro ořezávání. Výběrová tolerance je 10 pixelů.
+## Použité algoritmy a transformace
 
-### Mazání (`D`)
-
-Klikněte poblíž vrcholu nebo koncového bodu. Vrchol polygonu se odstraní
-samostatně; při výběru koncového bodu úsečky se odstraní celá úsečka.
-
-### Vymazání scény (`C`)
-
-Klávesa `C` odstraní všechny uložené objekty a resetuje rozpracovaný stav:
-
-- běžné úsečky a polygon,
-- seed fill výplně,
-- scan-line stav,
-- vstupní a výsledné úsečky Cohen-Sutherlandova algoritmu,
-- ořezávaný, ořezávací i výsledný polygon,
-- aktuální výběr a rozpracovaný náhled.
-
-## Barvy
-
-Barvu lze kdykoliv změnit klávesami `0` až `7` nebo odpovídajícími klávesami
-na numerické klávesnici:
-
-| Klávesa | Barva |
-| --- | --- |
-| `0` | černá |
-| `1` | bílá |
-| `2` | červená |
-| `3` | zelená |
-| `4` | modrá |
-| `5` | žlutá |
-| `6` | fialová |
-| `7` | azurová |
-
-Barva se ukládá ke každému nově vytvořenému objektu. Změna aktuální barvy
-proto nemění již vykreslené úsečky, polygon ani výplně. Modré ořezávací
-objekty a červené výsledky clippingu mají pevně dané barvy kvůli přehlednému
-odlišení algoritmů.
-
-## Použité algoritmy
-
-- **Triviální rasterizace úsečky** - převádí geometrickou úsečku na pixely
-  rastru a řeší vodorovné, svislé i obecné úsečky.
-- **Rasterizace polygonu** - rasterizuje všechny sousední hrany a uzavírá
-  polygon hranou mezi posledním a prvním vrcholem.
-- **Seed fill** - iterativní čtyř-sousední záplavové vyplnění se dvěma
-  hraničními podmínkami.
-- **Scan-line fill** - vyplnění geometricky zadaného polygonu pomocí průsečíků
-  vodorovných scan-line s jeho hranami.
-- **Cohen-Sutherland** - ořezání úseček pomocí pozičních kódů vůči
-  obdélníkovému oknu.
-- **Sutherland-Hodgman** - ořezání polygonu konvexním polygonem; implementace
-  podporuje obě orientace vrcholů ořezávacího polygonu.
+- **Modelovací transformace** - matice posunu, rotace a změny měřítka.
+- **Kamera** - pohledová transformace řízená polohou, azimutem a zenitem.
+- **Perspektivní projekce** - zobrazení s perspektivním zkrácením.
+- **Pravoúhlá projekce** - ortografické zobrazení bez perspektivního zkrácení.
+- **Přísné ořezání** - odmítnutí hrany, pokud některý její vrchol leží mimo
+  zobrazovací objem.
+- **Bézierova kubika** - výpočet bodů křivky maticovou definicí a propojení
+  sousedních vzorků úsečkami.
 
 ## Struktura projektu
 
 ```text
 src/
 ├── Main.java
-├── controller/       Zpracování vstupů a řízení režimů
-├── model/            Bod, úsečka, polygon, výplň a scéna
-├── raster/           Rozhraní a BufferedImage raster
+├── controller/       Ovládání 2D a 3D aplikace
+├── model/            2D body, úsečky, polygony, výplně a scéna
+├── raster/           Rozhraní rastru a BufferedImage implementace
 ├── rasterize/        Rasterizace úseček a polygonů
 ├── fill/             Seed fill a scan-line fill
 ├── clipping/         Cohen-Sutherland a polygon clipping
 ├── geometry/         Geometrické pomocné výpočty
-├── interaction/      Výběr vrcholů a koncových bodů
-├── render/           Vykreslení uložené scény a náhledů
-└── view/             Swing panel, okno a barevná paleta
+├── interaction/      Výběr 2D vrcholů a koncových bodů
+├── render/           2D vykreslení scény a 3D renderer
+├── solid/            3D tělesa, osy a Bézierova křivka
+├── transforms/       Kamera, vektory, matice a kubické křivky
+└── view/             Swing okno, panel a barevná paleta
 ```
 
 Hlavní části návrhu:
 
-- `Scene` uchovává všechny objekty scény a jejich data.
-- `Controller2D` zpracovává klávesnici a myš a přepíná režimy.
-- `SceneRenderer` obnovuje raster ze scény při každém překreslení.
-- `ClippingManager` spravuje výpočty ořezaných úseček a polygonů.
-- `LineRasterizer`, `PolygonRasterizer`, `SeedFill` a `ScanLineFill`
-  implementují jednotlivé rastrové algoritmy.
+- `Main` spouští 3D aplikaci prostřednictvím `Controller3D`.
+- `Controller3D` zpracovává klávesnici a myš, výběr těles a transformace.
+- `Solid` uchovává vrcholový buffer, indexový buffer a modelovací matici.
+- `Renderer` transformuje a vykresluje drátové hrany do rastru.
+- `Camera` a třídy `Mat4...` implementují pohledové, projekční a modelovací
+  transformace.
+- `Controller2D` a související 2D třídy zůstávají v projektu jako předchozí
+  část práce; aktuální `Main` je nespouští.
